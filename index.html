@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TaskFlow — Smart Task Management Dashboard</title>
+
+  <!-- Stylesheet (Stage 2) -->
+  <link rel="stylesheet" href="css/style.css">
+
+  <!-- Application Script (Stage 3+) -->
+  <script src="js/app.js" defer></script>
+</head>
+
+<body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <!-- Header -->
+  <header class="app-header">
+    <div class="brand">
+      <h1>TaskFlow</h1>
+      <p>Operations Team Dashboard</p>
+    </div>
+    <button
+      type="button"
+      id="toggle-form-btn"
+      aria-expanded="true"
+      aria-controls="task-form-section"
+    >
+      + Add Task
+    </button>
+  </header>
+
+  <main id="main-content">
+    <!-- Live Feedback Banner (CRUD confirmations & localStorage warnings) -->
+    <div
+      id="feedback-banner"
+      role="status"
+      aria-live="polite"
+      aria-atomic="true"
+      hidden
+    ></div>
+
+    <!-- 1. Dashboard Summary Cards (always reflects all tasks) -->
+    <section id="summary-section" aria-labelledby="dashboard-heading">
+      <h2 id="dashboard-heading">Dashboard Overview</h2>
+
+      <ul class="summary-cards">
+        <li class="summary-card">
+          <h3>Total</h3>
+          <p id="total-count">0</p>
+        </li>
+        <li class="summary-card">
+          <h3>Pending</h3>
+          <p id="pending-count">0</p>
+        </li>
+        <li class="summary-card">
+          <h3>In Progress</h3>
+          <p id="progress-count">0</p>
+        </li>
+        <li class="summary-card">
+          <h3>Completed</h3>
+          <p id="completed-count">0</p>
+        </li>
+      </ul>
+    </section>
+
+    <!-- 2. Add / Edit Task Form (visible by default) -->
+    <section id="task-form-section" aria-labelledby="form-heading">
+      <h2 id="form-heading">Add New Task</h2>
+
+      <form id="task-form">
+        <!-- Hidden ID used when editing an existing task without creating a duplicate -->
+        <input type="hidden" id="task-id" name="id" value="">
+
+        <div class="form-field">
+          <label for="task-title">
+            Title <span aria-hidden="true">*</span>
+          </label>
+          <input
+            type="text"
+            id="task-title"
+            name="title"
+            required
+            minlength="3"
+            maxlength="80"
+            pattern="\s*\S.{1,78}\S\s*"
+            title="Title must be 3 to 80 non-whitespace characters."
+            aria-describedby="title-hint title-error"
+            placeholder="e.g., Prepare presentation"
+          >
+          <p id="title-hint" class="field-hint">Required, 3–80 characters (cannot be blank spaces).</p>
+          <p id="title-error" class="field-error" aria-live="polite"></p>
+        </div>
+
+        <div class="form-field">
+          <label for="task-description">Description</label>
+          <textarea
+            id="task-description"
+            name="description"
+            rows="3"
+            maxlength="300"
+            aria-describedby="description-hint description-error"
+            placeholder="Optional details (up to 300 characters)"
+          ></textarea>
+          <p id="description-hint" class="field-hint">Optional, up to 300 characters.</p>
+          <p id="description-error" class="field-error" aria-live="polite"></p>
+        </div>
+
+        <div class="form-row">
+          <div class="form-field">
+            <label for="task-category">Category</label>
+            <select id="task-category" name="category" required>
+              <option value="Work" selected>Work</option>
+              <option value="Study">Study</option>
+              <option value="Personal">Personal</option>
+            </select>
+          </div>
+
+          <div class="form-field">
+            <label for="task-priority">Priority</label>
+            <select id="task-priority" name="priority" required>
+              <option value="Low">Low</option>
+              <option value="Medium" selected>Medium</option>
+              <option value="High">High</option>
+            </select>
+          </div>
+
+          <div class="form-field">
+            <label for="task-due-date">
+              Due Date <span aria-hidden="true">*</span>
+            </label>
+            <!-- Past dates are intentionally allowed and flagged as Overdue -->
+            <input
+              type="date"
+              id="task-due-date"
+              name="dueDate"
+              required
+              aria-describedby="due-date-error"
+            >
+            <p id="due-date-error" class="field-error" aria-live="polite"></p>
+          </div>
+
+          <div class="form-field">
+            <label for="task-status">Status</label>
+            <select id="task-status" name="status" required>
+              <option value="Pending" selected>Pending</option>
+              <option value="In Progress">In Progress</option>
+              <option value="Completed">Completed</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" id="save-task-btn">Add Task</button>
+          <button type="reset" id="clear-form-btn">Clear Form</button>
+          <button type="button" id="cancel-edit-btn" hidden>Cancel Edit</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- 3. Search, Filter, and Sort Controls -->
+    <section id="controls-section" aria-labelledby="search-heading">
+      <h2 id="search-heading">Search, Filter &amp; Sort</h2>
+
+      <div class="controls-bar">
+        <search class="control-group">
+          <label for="search-input">Search Tasks</label>
+          <input
+            type="search"
+            id="search-input"
+            name="search"
+            placeholder="Search tasks..."
+          >
+        </search>
+
+        <div class="control-group">
+          <label for="filter-status">Status</label>
+          <select id="filter-status" name="filterStatus">
+            <option value="All" selected>All Statuses</option>
+            <option value="Pending">Pending</option>
+            <option value="In Progress">In Progress</option>
+            <option value="Completed">Completed</option>
+          </select>
+        </div>
+
+        <div class="control-group">
+          <label for="filter-category">Category</label>
+          <select id="filter-category" name="filterCategory">
+            <option value="All" selected>All Categories</option>
+            <option value="Work">Work</option>
+            <option value="Study">Study</option>
+            <option value="Personal">Personal</option>
+          </select>
+        </div>
+
+        <div class="control-group">
+          <label for="filter-priority">Priority</label>
+          <select id="filter-priority" name="filterPriority">
+            <option value="All" selected>All Priorities</option>
+            <option value="High">High</option>
+            <option value="Medium">Medium</option>
+            <option value="Low">Low</option>
+          </select>
+        </div>
+
+        <div class="control-group">
+          <label for="sort-tasks">Sort By</label>
+          <select id="sort-tasks" name="sortBy">
+            <option value="dueDate" selected>Earliest Due Date</option>
+            <option value="priority">Priority (High, Medium, Low)</option>
+          </select>
+        </div>
+
+        <button type="button" id="reset-filters">Reset Filters</button>
+      </div>
+    </section>
+
+    <!-- 4. Task List & Empty State -->
+    <section id="task-list-section" aria-labelledby="task-list-heading">
+      <h2 id="task-list-heading">My Tasks</h2>
+
+      <ul id="task-list" class="task-grid" aria-live="polite">
+        <!-- Task cards cloned from #task-card-template will be rendered here -->
+      </ul>
+
+      <div id="empty-state" class="empty-state" hidden>
+        <p id="empty-message">No tasks available. Add your first task above!</p>
+        <button type="button" id="empty-reset-btn" hidden>Reset Filters</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Task Card Template (cloned safely in JS using textContent) -->
+  <template id="task-card-template">
+    <li class="task-item">
+      <article class="task-card">
+        <header class="task-card-header">
+          <h3 class="task-title"></h3>
+          <span class="overdue-badge" hidden>Overdue</span>
+        </header>
+
+        <p class="task-description"></p>
+
+        <dl class="task-meta">
+          <div>
+            <dt>Priority</dt>
+            <dd class="task-priority"></dd>
+          </div>
+          <div>
+            <dt>Category</dt>
+            <dd class="task-category"></dd>
+          </div>
+          <div>
+            <dt>Status</dt>
+            <dd class="task-status"></dd>
+          </div>
+          <div>
+            <dt>Due Date</dt>
+            <dd><time class="task-due-date"></time></dd>
+          </div>
+        </dl>
+
+        <footer class="task-card-actions">
+          <button type="button" class="edit-task-btn">Edit</button>
+          <button type="button" class="delete-task-btn">Delete</button>
+          <div class="status-control">
+            <label class="status-label">Change status</label>
+            <select class="task-status-select">
+              <option value="Pending">Pending</option>
+              <option value="In Progress">In Progress</option>
+              <option value="Completed">Completed</option>
+            </select>
+          </div>
+        </footer>
+      </article>
+    </li>
+  </template>
+
+  <!-- 5. Delete Confirmation Modal -->
+  <dialog
+    id="delete-dialog"
+    aria-labelledby="delete-dialog-title"
+    aria-describedby="delete-dialog-desc"
+  >
+    <h2 id="delete-dialog-title">Delete Task?</h2>
+    <p id="delete-dialog-desc">
+      Are you sure you want to delete <strong id="delete-task-name">this task</strong>? This cannot be undone.
+    </p>
+    <div class="dialog-actions">
+      <button type="button" id="confirm-delete-btn">Delete</button>
+      <button type="button" id="cancel-delete-btn">Cancel</button>
+    </div>
+  </dialog>
+</body>
+
+</html>
