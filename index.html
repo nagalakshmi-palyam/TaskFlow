@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 
 <head>
   <meta charset="UTF-8">
@@ -22,25 +22,33 @@
       <h1>TaskFlow</h1>
       <p>Operations Team Dashboard</p>
     </div>
-    <button
-      type="button"
-      id="toggle-form-btn"
-      aria-expanded="true"
-      aria-controls="task-form-section"
-    >
-      + Add Task
-    </button>
+    <div class="header-actions">
+      <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" aria-pressed="false"
+        aria-label="Switch to light theme">
+        <svg class="theme-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+          <circle cx="12" cy="12" r="5"></circle>
+          <line x1="12" y1="1" x2="12" y2="3"></line>
+          <line x1="12" y1="21" x2="12" y2="23"></line>
+          <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+          <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+          <line x1="1" y1="12" x2="3" y2="12"></line>
+          <line x1="21" y1="12" x2="23" y2="12"></line>
+          <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+          <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+        </svg>
+        <span class="theme-label">Light Mode</span>
+      </button>
+
+      <button type="button" id="toggle-form-btn" aria-expanded="true" aria-controls="task-form-section">
+        + Add Task
+      </button>
+    </div>
   </header>
 
   <main id="main-content">
     <!-- Live Feedback Banner (CRUD confirmations & localStorage warnings) -->
-    <div
-      id="feedback-banner"
-      role="status"
-      aria-live="polite"
-      aria-atomic="true"
-      hidden
-    ></div>
+    <div id="feedback-banner" role="status" aria-live="polite" aria-atomic="true" hidden></div>
 
     <!-- 1. Dashboard Summary Cards (always reflects all tasks) -->
     <section id="summary-section" aria-labelledby="dashboard-heading">
@@ -78,32 +86,18 @@
           <label for="task-title">
             Title <span aria-hidden="true">*</span>
           </label>
-          <input
-            type="text"
-            id="task-title"
-            name="title"
-            required
-            minlength="3"
-            maxlength="80"
-            pattern="\s*\S.{1,78}\S\s*"
-            title="Title must be 3 to 80 non-whitespace characters."
-            aria-describedby="title-hint title-error"
-            placeholder="e.g., Prepare presentation"
-          >
+          <input type="text" id="task-title" name="title" required minlength="3" maxlength="80"
+            pattern="\s*\S.{1,78}\S\s*" title="Title must be 3 to 80 non-whitespace characters."
+            aria-describedby="title-hint title-error" placeholder="e.g., Prepare presentation">
           <p id="title-hint" class="field-hint">Required, 3–80 characters (cannot be blank spaces).</p>
           <p id="title-error" class="field-error" aria-live="polite"></p>
         </div>
 
         <div class="form-field">
           <label for="task-description">Description</label>
-          <textarea
-            id="task-description"
-            name="description"
-            rows="3"
-            maxlength="300"
+          <textarea id="task-description" name="description" rows="3" maxlength="300"
             aria-describedby="description-hint description-error"
-            placeholder="Optional details (up to 300 characters)"
-          ></textarea>
+            placeholder="Optional details (up to 300 characters)"></textarea>
           <p id="description-hint" class="field-hint">Optional, up to 300 characters.</p>
           <p id="description-error" class="field-error" aria-live="polite"></p>
         </div>
@@ -132,13 +126,7 @@
               Due Date <span aria-hidden="true">*</span>
             </label>
             <!-- Past dates are intentionally allowed and flagged as Overdue -->
-            <input
-              type="date"
-              id="task-due-date"
-              name="dueDate"
-              required
-              aria-describedby="due-date-error"
-            >
+            <input type="date" id="task-due-date" name="dueDate" required aria-describedby="due-date-error">
             <p id="due-date-error" class="field-error" aria-live="polite"></p>
           </div>
 
@@ -165,55 +153,70 @@
       <h2 id="search-heading">Search, Filter &amp; Sort</h2>
 
       <div class="controls-bar">
-        <search class="control-group">
-          <label for="search-input">Search Tasks</label>
-          <input
-            type="search"
-            id="search-input"
-            name="search"
-            placeholder="Search tasks..."
-          >
-        </search>
+        <div class="search-filter-row">
+          <search class="control-group search-group">
+            <label for="search-input">Search Tasks</label>
+            <div class="search-input-wrapper">
+              <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+              <input type="search" id="search-input" name="search" placeholder="Search tasks...">
+            </div>
+          </search>
 
-        <div class="control-group">
-          <label for="filter-status">Status</label>
-          <select id="filter-status" name="filterStatus">
-            <option value="All" selected>All Statuses</option>
-            <option value="Pending">Pending</option>
-            <option value="In Progress">In Progress</option>
-            <option value="Completed">Completed</option>
-          </select>
+          <button type="button" id="toggle-filters-btn" class="filter-toggle-btn" aria-expanded="false"
+            aria-controls="filters-panel">
+            <svg class="filter-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+              <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon>
+            </svg>
+            <span>Filters</span>
+          </button>
         </div>
 
-        <div class="control-group">
-          <label for="filter-category">Category</label>
-          <select id="filter-category" name="filterCategory">
-            <option value="All" selected>All Categories</option>
-            <option value="Work">Work</option>
-            <option value="Study">Study</option>
-            <option value="Personal">Personal</option>
-          </select>
-        </div>
+        <div id="filters-panel" class="filters-panel" hidden>
+          <div class="control-group">
+            <label for="filter-status">Status</label>
+            <select id="filter-status" name="filterStatus">
+              <option value="All" selected>All Statuses</option>
+              <option value="Pending">Pending</option>
+              <option value="In Progress">In Progress</option>
+              <option value="Completed">Completed</option>
+            </select>
+          </div>
 
-        <div class="control-group">
-          <label for="filter-priority">Priority</label>
-          <select id="filter-priority" name="filterPriority">
-            <option value="All" selected>All Priorities</option>
-            <option value="High">High</option>
-            <option value="Medium">Medium</option>
-            <option value="Low">Low</option>
-          </select>
-        </div>
+          <div class="control-group">
+            <label for="filter-category">Category</label>
+            <select id="filter-category" name="filterCategory">
+              <option value="All" selected>All Categories</option>
+              <option value="Work">Work</option>
+              <option value="Study">Study</option>
+              <option value="Personal">Personal</option>
+            </select>
+          </div>
 
-        <div class="control-group">
-          <label for="sort-tasks">Sort By</label>
-          <select id="sort-tasks" name="sortBy">
-            <option value="dueDate" selected>Earliest Due Date</option>
-            <option value="priority">Priority (High, Medium, Low)</option>
-          </select>
-        </div>
+          <div class="control-group">
+            <label for="filter-priority">Priority</label>
+            <select id="filter-priority" name="filterPriority">
+              <option value="All" selected>All Priorities</option>
+              <option value="High">High</option>
+              <option value="Medium">Medium</option>
+              <option value="Low">Low</option>
+            </select>
+          </div>
 
-        <button type="button" id="reset-filters">Reset Filters</button>
+          <div class="control-group">
+            <label for="sort-tasks">Sort By</label>
+            <select id="sort-tasks" name="sortBy">
+              <option value="dueDate" selected>Earliest Due Date</option>
+              <option value="priority">Priority (High, Medium, Low)</option>
+            </select>
+          </div>
+
+          <button type="button" id="reset-filters">Reset Filters</button>
+        </div>
       </div>
     </section>
 
@@ -279,11 +282,7 @@
   </template>
 
   <!-- 5. Delete Confirmation Modal -->
-  <dialog
-    id="delete-dialog"
-    aria-labelledby="delete-dialog-title"
-    aria-describedby="delete-dialog-desc"
-  >
+  <dialog id="delete-dialog" aria-labelledby="delete-dialog-title" aria-describedby="delete-dialog-desc">
     <h2 id="delete-dialog-title">Delete Task?</h2>
     <p id="delete-dialog-desc">
       Are you sure you want to delete <strong id="delete-task-name">this task</strong>? This cannot be undone.
