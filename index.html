@@ -220,6 +220,7 @@
       </div>
     </section>
 
+
     <!-- 4. Task List & Empty State -->
     <section id="task-list-section" aria-labelledby="task-list-heading">
       <h2 id="task-list-heading">My Tasks</h2>
@@ -244,37 +245,46 @@
           <span class="overdue-badge" hidden>Overdue</span>
         </header>
 
-        <p class="task-description"></p>
+        <p class="task-description" hidden></p>
 
-        <dl class="task-meta">
-          <div>
-            <dt>Priority</dt>
-            <dd class="task-priority"></dd>
-          </div>
-          <div>
-            <dt>Category</dt>
-            <dd class="task-category"></dd>
-          </div>
-          <div>
-            <dt>Status</dt>
-            <dd class="task-status"></dd>
-          </div>
-          <div>
-            <dt>Due Date</dt>
-            <dd><time class="task-due-date"></time></dd>
-          </div>
-        </dl>
+        <div class="task-meta">
+          <span class="task-priority"></span>
+          <span class="task-category"></span>
+          <span class="meta-separator" aria-hidden="true">&bull;</span>
+          <span class="task-due">
+            <span class="due-label">Due:</span>
+            <time class="task-due-date"></time>
+          </span>
+        </div>
 
-        <footer class="task-card-actions">
-          <button type="button" class="edit-task-btn">Edit</button>
-          <button type="button" class="delete-task-btn">Delete</button>
+        <footer class="task-card-footer">
           <div class="status-control">
-            <label class="status-label">Change status</label>
+            <label class="sr-only status-label">Change status</label>
             <select class="task-status-select">
               <option value="Pending">Pending</option>
               <option value="In Progress">In Progress</option>
               <option value="Completed">Completed</option>
             </select>
+          </div>
+
+          <div class="task-card-actions">
+            <button type="button" class="icon-btn edit-task-btn" aria-label="Edit task" title="Edit task">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"></path>
+                <path d="m15 5 4 4"></path>
+              </svg>
+            </button>
+            <button type="button" class="icon-btn delete-task-btn" aria-label="Delete task" title="Delete task">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <path d="M3 6h18"></path>
+                <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path>
+                <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path>
+                <line x1="10" y1="11" x2="10" y2="17"></line>
+                <line x1="14" y1="11" x2="14" y2="17"></line>
+              </svg>
+            </button>
           </div>
         </footer>
       </article>
