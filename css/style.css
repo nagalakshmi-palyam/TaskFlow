@@ -354,3 +354,336 @@ main {
     font-size: 1.5rem;
   }
 }
+
+
+/* --------------------------------------------------------------------------
+   Section 3: Add / Edit Task Form & Inline Validation
+   -------------------------------------------------------------------------- */
+
+#task-form-section {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  padding: var(--space-5);
+  box-shadow: var(--shadow-sm);
+}
+
+#task-form {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.form-field label {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+.form-field label span[aria-hidden="true"] {
+  color: var(--status-danger);
+}
+
+/* Shared styling for form inputs, textareas, and selects */
+#task-form input[type="text"],
+#task-form input[type="date"],
+#task-form select,
+#task-form textarea {
+  width: 100%;
+  min-height: 2.65rem;
+  padding: 0.6rem 0.75rem;
+  background-color: var(--bg-input);
+  color: var(--text-primary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+#task-form input::placeholder,
+#task-form textarea::placeholder {
+  color: var(--text-muted);
+}
+
+#task-form input:hover,
+#task-form select:hover,
+#task-form textarea:hover {
+  border-color: var(--border-strong);
+}
+
+#task-form textarea {
+  resize: vertical;
+  min-height: 5.25rem;
+}
+
+/* Validation hints & inline errors */
+.field-hint {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.field-error {
+  font-size: 0.825rem;
+  font-weight: 500;
+  color: var(--status-danger);
+}
+
+.field-error:empty {
+  display: none;
+}
+
+#task-form [aria-invalid="true"] {
+  border-color: var(--status-danger);
+}
+
+/* 4-column row for Category, Priority, Due Date, Status on desktop */
+.form-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-4);
+  align-items: start;
+}
+
+/* Form Action Buttons (Flexbox) */
+.form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  padding-top: var(--space-2);
+}
+
+#save-task-btn,
+#clear-form-btn,
+#cancel-edit-btn {
+  min-height: 2.6rem;
+  padding: 0.6rem 1.15rem;
+  border-radius: var(--radius-md);
+  font-size: 0.925rem;
+  font-weight: 600;
+  border: 1px solid transparent;
+}
+
+#save-task-btn {
+  background-color: var(--accent-primary);
+  color: var(--accent-text);
+}
+
+#save-task-btn:hover {
+  background-color: var(--accent-primary-hover);
+}
+
+#clear-form-btn,
+#cancel-edit-btn {
+  background-color: var(--bg-surface-elevated);
+  color: var(--text-primary);
+  border-color: var(--border-color);
+}
+
+#clear-form-btn:hover,
+#cancel-edit-btn:hover {
+  border-color: var(--border-strong);
+}
+
+/* Tablet (768px): 2 columns for select/date row */
+@media (max-width: 900px) {
+  .form-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Mobile (360px): single column form & stacked/full-width buttons */
+@media (max-width: 560px) {
+  #task-form-section {
+    padding: var(--space-4);
+  }
+
+  .form-row {
+    grid-template-columns: 1fr;
+  }
+
+  .form-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  #save-task-btn,
+  #clear-form-btn,
+  #cancel-edit-btn {
+    width: 100%;
+  }
+}
+
+
+/* --------------------------------------------------------------------------
+   Section 4: Search Input (Inset Icon), Filter Toggle & Filter Panel
+   -------------------------------------------------------------------------- */
+
+.controls-bar {
+  display: grid;
+  gap: var(--space-4);
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  padding: var(--space-4) var(--space-5);
+  box-shadow: var(--shadow-sm);
+}
+
+.search-filter-row {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-3);
+}
+
+.control-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.control-group label {
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+.search-group {
+  flex: 1 1 auto;
+}
+
+/* Position magnifying-glass icon inside the left edge of #search-input */
+.search-input-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.search-icon {
+  position: absolute;
+  left: 0.85rem;
+  color: var(--text-muted);
+  pointer-events: none;
+}
+
+#search-input {
+  width: 100%;
+  min-height: 2.65rem;
+  padding: 0.6rem 0.75rem 0.6rem 2.5rem;
+  background-color: var(--bg-input);
+  color: var(--text-primary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  transition: border-color 0.15s ease;
+}
+
+#search-input::placeholder {
+  color: var(--text-muted);
+}
+
+#search-input:hover {
+  border-color: var(--border-strong);
+}
+
+/* Filters toggle button */
+.filter-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 2.65rem;
+  padding: 0.6rem 1rem;
+  background-color: var(--bg-surface-elevated);
+  color: var(--text-primary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  font-size: 0.925rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.filter-toggle-btn:hover {
+  border-color: var(--border-strong);
+}
+
+.filter-toggle-btn[aria-expanded="true"] {
+  border-color: var(--accent-primary);
+  color: var(--status-progress);
+}
+
+/* Collapsible filter & sort dropdowns */
+.filters-panel {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) auto;
+  gap: var(--space-3);
+  align-items: end;
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--border-color);
+}
+
+.filters-panel select {
+  width: 100%;
+  min-height: 2.65rem;
+  padding: 0.6rem 0.75rem;
+  background-color: var(--bg-input);
+  color: var(--text-primary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+}
+
+.filters-panel select:hover {
+  border-color: var(--border-strong);
+}
+
+#reset-filters {
+  min-height: 2.65rem;
+  padding: 0.6rem 1rem;
+  background-color: var(--bg-surface-elevated);
+  color: var(--text-primary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  font-size: 0.9rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+#reset-filters:hover {
+  border-color: var(--border-strong);
+}
+
+/* Tablet (768px): 2-column filter panel */
+@media (max-width: 900px) {
+  .filters-panel {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  #reset-filters {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+}
+
+/* Mobile (360px): stack search, filter button, and dropdowns cleanly */
+@media (max-width: 560px) {
+  .controls-bar {
+    padding: var(--space-4);
+  }
+
+  .search-filter-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .filters-panel {
+    grid-template-columns: 1fr;
+  }
+
+  #reset-filters {
+    width: 100%;
+  }
+}
