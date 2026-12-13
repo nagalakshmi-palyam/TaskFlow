@@ -135,7 +135,7 @@ function showFeedback(message, type = "success") {
 
     feedbackTimerId = setTimeout(function () {
         feedbackBanner.hidden = true;
-    }, 4000);
+    }, type === "error" ? 6000 : 4000);
 }
 
 // 4. Form Validation & Mode Helpers
@@ -291,12 +291,18 @@ function handleDeleteTask(taskId) {
         return;
     }
 
+    const saveResult = taskManager.saveTasks();
+
     if (taskIdInput.value === taskId) {
         resetFormMode();
     }
 
     renderApp();
-    showFeedback(`Task "${deleted.title}" deleted.`);
+    if (saveResult.ok) {
+        showFeedback(`Task "${deleted.title}" deleted.`);
+    } else {
+        showFeedback(`Task "${deleted.title}" deleted in this session, but ${saveResult.message}`, "error");
+    }
 }
 
 // 7. DOM Rendering
@@ -401,14 +407,24 @@ taskForm.addEventListener("submit", function (event) {
             resetFormMode();
             return;
         }
+        const saveResult = taskManager.saveTasks();
         renderApp();
         resetFormMode();
-        showFeedback(`Task "${updated.title}" updated.`);
+        if (saveResult.ok) {
+            showFeedback(`Task "${updated.title}" updated.`);
+        } else {
+            showFeedback(`Task "${updated.title}" updated in this session, but ${saveResult.message}`, "error");
+        }
     } else {
         const created = taskManager.addTask(validatedData);
+        const saveResult = taskManager.saveTasks();
         renderApp();
         resetFormMode();
-        showFeedback(`Task "${created.title}" added.`);
+        if (saveResult.ok) {
+            showFeedback(`Task "${created.title}" added.`);
+        } else {
+            showFeedback(`Task "${created.title}" added in this session, but ${saveResult.message}`, "error");
+        }
     }
 });
 
@@ -470,8 +486,13 @@ taskList.addEventListener("change", function (event) {
     }
     const updated = taskManager.updateTaskStatus(taskItem.dataset.taskId, statusSelect.value);
     if (updated) {
+        const saveResult = taskManager.saveTasks();
         renderApp();
-        showFeedback(`Status for "${updated.title}" changed to ${updated.status}.`);
+        if (saveResult.ok) {
+            showFeedback(`Status for "${updated.title}" changed to ${updated.status}.`);
+        } else {
+            showFeedback(`Status changed in this session, but ${saveResult.message}`, "error");
+        }
     }
 });
 
@@ -508,5 +529,10 @@ deleteDialog.addEventListener("cancel", function () {
 });
 
 // 9. Initial Render
+const loadResult = taskManager.loadTasks();
 themeManager.init();
 renderApp();
+
+if (!loadResult.ok || loadResult.recovered) {
+    showFeedback(loadResult.message, "error");
+}
