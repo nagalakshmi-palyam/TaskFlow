@@ -1,9 +1,9 @@
 // ========================================
-// TASKFLOW - APPLICATION JAVASCRIPT
-// Stage 3: Task CRUD, Validation & DOM Rendering
+// TASKFLOW - UI CONTROLLER (DOM, Events & Rendering)
+// Connects TaskManager & ThemeManager to the DOM
 // ========================================
 
-// 1. Get DOM elements
+// 1. DOM Elements
 const taskFormSection = document.getElementById("task-form-section");
 const toggleFormBtn = document.getElementById("toggle-form-btn");
 const formHeading = document.getElementById("form-heading");
@@ -29,6 +29,8 @@ const feedbackBanner = document.getElementById("feedback-banner");
 const taskList = document.getElementById("task-list");
 const taskTemplate = document.getElementById("task-card-template");
 const emptyState = document.getElementById("empty-state");
+const emptyMessage = document.getElementById("empty-message");
+const emptyResetBtn = document.getElementById("empty-reset-btn");
 
 // Dashboard counter elements
 const totalCount = document.getElementById("total-count");
@@ -36,35 +38,33 @@ const pendingCount = document.getElementById("pending-count");
 const progressCount = document.getElementById("progress-count");
 const completedCount = document.getElementById("completed-count");
 
+// Search, filter & sort elements
+const searchInput = document.getElementById("search-input");
+const filterToggle = document.getElementById("toggle-filters-btn");
+const filterPanel = document.getElementById("filters-panel");
+const filterStatusSelect = document.getElementById("filter-status");
+const filterCategorySelect = document.getElementById("filter-category");
+const filterPrioritySelect = document.getElementById("filter-priority");
+const sortTasksSelect = document.getElementById("sort-tasks");
+const resetFiltersBtn = document.getElementById("reset-filters");
+
 // Delete confirmation modal elements
 const deleteDialog = document.getElementById("delete-dialog");
 const deleteTaskName = document.getElementById("delete-task-name");
 const confirmDeleteBtn = document.getElementById("confirm-delete-btn");
 const cancelDeleteBtn = document.getElementById("cancel-delete-btn");
 
-// Filter panel toggle elements
-const filterToggle = document.getElementById("toggle-filters-btn");
-const filterPanel = document.getElementById("filters-panel");
-
-// Theme toggle elements
+// Theme toggle button
 const themeToggleBtn = document.getElementById("theme-toggle-btn");
-const themeLabel = themeToggleBtn.querySelector(".theme-label");
-const sunIcon = themeToggleBtn.querySelector(".theme-icon-sun");
-const moonIcon = themeToggleBtn.querySelector(".theme-icon-moon");
-const THEME_STORAGE_KEY = "taskflow-theme";
 
-// 2. Application state (single source of truth)
-let tasks = [];
-let idSequence = 0;
+// 2. Connect Separate Classes
+const taskManager = new TaskManager();
+const themeManager = new ThemeManager({ toggleBtn: themeToggleBtn });
+
 let pendingDeleteId = null;
 let feedbackTimerId = null;
 
-// 3. Helper functions
-function createTaskId() {
-    idSequence += 1;
-    return `task-${Date.now()}-${idSequence}`;
-}
-
+// 3. Formatting & UI Helpers
 function getLocalTodayIso() {
     const now = new Date();
     const year = now.getFullYear();
@@ -138,7 +138,7 @@ function showFeedback(message, type = "success") {
     }, 4000);
 }
 
-// 4. Validation helpers
+// 4. Form Validation & Mode Helpers
 function setFieldError(inputEl, errorEl, message) {
     errorEl.textContent = message;
     if (message) {
@@ -200,7 +200,6 @@ function validateTaskForm() {
     };
 }
 
-// 5. Form mode helpers (Add vs. Edit)
 function setFormVisibility(isVisible) {
     taskFormSection.hidden = !isVisible;
     toggleFormBtn.setAttribute("aria-expanded", String(isVisible));
@@ -217,7 +216,7 @@ function resetFormMode() {
 }
 
 function startEditTask(taskId) {
-    const task = tasks.find(item => item.id === taskId);
+    const task = taskManager.getTaskById(taskId);
     if (!task) {
         return;
     }
@@ -241,79 +240,29 @@ function startEditTask(taskId) {
     titleInput.focus();
 }
 
-// 6. CRUD operations on the tasks array
-function addTask(taskData) {
-    const newTask = {
-        id: createTaskId(),
-        title: taskData.title,
-        description: taskData.description,
-        category: taskData.category,
-        priority: taskData.priority,
-        dueDate: taskData.dueDate,
-        status: taskData.status
+// 5. Filter & Reset Helpers
+function getFilterCriteria() {
+    return {
+        searchQuery: searchInput.value,
+        status: filterStatusSelect.value,
+        category: filterCategorySelect.value,
+        priority: filterPrioritySelect.value,
+        sortBy: sortTasksSelect.value
     };
-
-    tasks.push(newTask);
-    displayTasks();
-    updateDashboard();
-    resetFormMode();
-    showFeedback(`Task "${newTask.title}" added.`);
 }
 
-function updateTask(taskId, taskData) {
-    const existingTask = tasks.find(item => item.id === taskId);
-    if (!existingTask) {
-        showFeedback("Could not find task to update.", "error");
-        resetFormMode();
-        return;
-    }
-
-    existingTask.title = taskData.title;
-    existingTask.description = taskData.description;
-    existingTask.category = taskData.category;
-    existingTask.priority = taskData.priority;
-    existingTask.dueDate = taskData.dueDate;
-    existingTask.status = taskData.status;
-
+function resetFilters() {
+    searchInput.value = "";
+    filterStatusSelect.value = "All";
+    filterCategorySelect.value = "All";
+    filterPrioritySelect.value = "All";
+    sortTasksSelect.value = "dueDate";
     displayTasks();
-    updateDashboard();
-    resetFormMode();
-    showFeedback(`Task "${existingTask.title}" updated.`);
 }
 
-function deleteTask(taskId) {
-    const targetTask = tasks.find(item => item.id === taskId);
-    if (!targetTask) {
-        return;
-    }
-
-    tasks = tasks.filter(item => item.id !== taskId);
-
-    // If the deleted task was currently open in edit mode, exit edit mode cleanly
-    if (taskIdInput.value === taskId) {
-        resetFormMode();
-    }
-
-    displayTasks();
-    updateDashboard();
-    showFeedback(`Task "${targetTask.title}" deleted.`);
-}
-
-function updateTaskStatus(taskId, newStatus) {
-    const task = tasks.find(item => item.id === taskId);
-    if (!task) {
-        return;
-    }
-
-    task.status = newStatus;
-    displayTasks();
-    updateDashboard();
-    showFeedback(`Status for "${task.title}" changed to ${newStatus}.`);
-}
-
-// 7. Delete confirmation dialog helpers
+// 6. Delete Confirmation Dialog
 function openDeleteDialog(taskId) {
-    const task = tasks.find(item => item.id === taskId);
+    const task = taskManager.getTaskById(taskId);
     if (!task) {
         return;
     }
@@ -324,7 +273,7 @@ function openDeleteDialog(taskId) {
         deleteTaskName.textContent = task.title;
         deleteDialog.showModal();
     } else if (window.confirm(`Delete "${task.title}"? This cannot be undone.`)) {
-        deleteTask(taskId);
+        handleDeleteTask(taskId);
         pendingDeleteId = null;
     }
 }
@@ -336,22 +285,50 @@ function closeDeleteDialog() {
     }
 }
 
-// 8. DOM Rendering (derived from tasks array)
-function displayTasks() {
-    taskList.innerHTML = "";
-    emptyState.hidden = tasks.length !== 0;
+function handleDeleteTask(taskId) {
+    const deleted = taskManager.deleteTask(taskId);
+    if (!deleted) {
+        return;
+    }
 
-    tasks.forEach(function (task) {
+    if (taskIdInput.value === taskId) {
+        resetFormMode();
+    }
+
+    renderApp();
+    showFeedback(`Task "${deleted.title}" deleted.`);
+}
+
+// 7. DOM Rendering
+function displayTasks() {
+    const totalTasks = taskManager.getAllTasks().length;
+    const visibleTasks = taskManager.getVisibleTasks(getFilterCriteria());
+
+    taskList.innerHTML = "";
+
+    if (visibleTasks.length === 0) {
+        emptyState.hidden = false;
+        if (totalTasks === 0) {
+            emptyMessage.textContent = "No tasks available. Add your first task above!";
+            emptyResetBtn.hidden = true;
+        } else {
+            emptyMessage.textContent = "No tasks match your current search or filters.";
+            emptyResetBtn.hidden = false;
+        }
+        return;
+    }
+
+    emptyState.hidden = true;
+
+    visibleTasks.forEach(function (task) {
         const card = taskTemplate.content.cloneNode(true);
         const taskItem = card.querySelector(".task-item");
         taskItem.dataset.taskId = task.id;
 
-        // Title and overdue indicator
         card.querySelector(".task-title").textContent = task.title;
         const overdue = isTaskOverdue(task);
         card.querySelector(".overdue-badge").hidden = !overdue;
 
-        // Optional description (collapsed when empty)
         const descriptionEl = card.querySelector(".task-description");
         if (task.description) {
             descriptionEl.textContent = task.description;
@@ -361,7 +338,6 @@ function displayTasks() {
             descriptionEl.hidden = true;
         }
 
-        // Priority badge, category, and formatted due date
         const priorityEl = card.querySelector(".task-priority");
         priorityEl.textContent = `${task.priority} priority`;
         priorityEl.classList.add(getPriorityClass(task.priority));
@@ -375,7 +351,6 @@ function displayTasks() {
         dateElement.textContent = formatDueDate(task.dueDate);
         dateElement.setAttribute("datetime", task.dueDate);
 
-        // Inline status selector
         const statusSelect = card.querySelector(".task-status-select");
         const statusLabel = card.querySelector(".status-label");
         const statusId = `status-${task.id}`;
@@ -385,7 +360,6 @@ function displayTasks() {
         statusSelect.classList.add(getStatusClass(task.status));
         statusSelect.setAttribute("aria-label", `Status for ${task.title}`);
 
-        // Accessible labels on icon buttons
         card.querySelector(".edit-task-btn").setAttribute("aria-label", `Edit task: ${task.title}`);
         card.querySelector(".delete-task-btn").setAttribute("aria-label", `Delete task: ${task.title}`);
 
@@ -394,22 +368,19 @@ function displayTasks() {
 }
 
 function updateDashboard() {
-    totalCount.textContent = tasks.length;
-
-    pendingCount.textContent = tasks.filter(
-        task => task.status === "Pending"
-    ).length;
-
-    progressCount.textContent = tasks.filter(
-        task => task.status === "In Progress"
-    ).length;
-
-    completedCount.textContent = tasks.filter(
-        task => task.status === "Completed"
-    ).length;
+    const counts = taskManager.getSummaryCounts();
+    totalCount.textContent = counts.total;
+    pendingCount.textContent = counts.pending;
+    progressCount.textContent = counts.inProgress;
+    completedCount.textContent = counts.completed;
 }
 
-// 9. Event Listeners
+function renderApp() {
+    displayTasks();
+    updateDashboard();
+}
+
+// 8. Event Listeners
 toggleFormBtn.addEventListener("click", function () {
     setFormVisibility(taskFormSection.hidden);
 });
@@ -424,13 +395,23 @@ taskForm.addEventListener("submit", function (event) {
 
     const editingId = taskIdInput.value;
     if (editingId) {
-        updateTask(editingId, validatedData);
+        const updated = taskManager.updateTask(editingId, validatedData);
+        if (!updated) {
+            showFeedback("Could not find task to update.", "error");
+            resetFormMode();
+            return;
+        }
+        renderApp();
+        resetFormMode();
+        showFeedback(`Task "${updated.title}" updated.`);
     } else {
-        addTask(validatedData);
+        const created = taskManager.addTask(validatedData);
+        renderApp();
+        resetFormMode();
+        showFeedback(`Task "${created.title}" added.`);
     }
 });
 
-// Clear field-specific error as soon as the user edits the input
 titleInput.addEventListener("input", function () {
     if (titleError.textContent) {
         setFieldError(titleInput, titleError, "");
@@ -458,7 +439,7 @@ cancelEditBtn.addEventListener("click", function () {
     showFeedback("Edit cancelled. No changes were saved.");
 });
 
-// Event delegation on #task-list for Edit, Delete, and Status changes
+// Delegated card actions (Edit, Delete, Status)
 taskList.addEventListener("click", function (event) {
     const editBtn = event.target.closest(".edit-task-btn");
     if (editBtn) {
@@ -484,17 +465,37 @@ taskList.addEventListener("change", function (event) {
         return;
     }
     const taskItem = statusSelect.closest(".task-item");
-    if (taskItem) {
-        updateTaskStatus(taskItem.dataset.taskId, statusSelect.value);
+    if (!taskItem) {
+        return;
+    }
+    const updated = taskManager.updateTaskStatus(taskItem.dataset.taskId, statusSelect.value);
+    if (updated) {
+        renderApp();
+        showFeedback(`Status for "${updated.title}" changed to ${updated.status}.`);
     }
 });
 
-// Delete modal buttons & Escape-key cancellation
+// Search, filter, sort & reset listeners
+searchInput.addEventListener("input", displayTasks);
+filterStatusSelect.addEventListener("change", displayTasks);
+filterCategorySelect.addEventListener("change", displayTasks);
+filterPrioritySelect.addEventListener("change", displayTasks);
+sortTasksSelect.addEventListener("change", displayTasks);
+resetFiltersBtn.addEventListener("click", resetFilters);
+emptyResetBtn.addEventListener("click", resetFilters);
+
+filterToggle.addEventListener("click", function () {
+    const isOpening = filterPanel.hidden;
+    filterPanel.hidden = !isOpening;
+    filterToggle.setAttribute("aria-expanded", String(isOpening));
+});
+
+// Delete modal listeners
 confirmDeleteBtn.addEventListener("click", function () {
     const idToDelete = pendingDeleteId;
     closeDeleteDialog();
     if (idToDelete) {
-        deleteTask(idToDelete);
+        handleDeleteTask(idToDelete);
     }
 });
 
@@ -506,55 +507,6 @@ deleteDialog.addEventListener("cancel", function () {
     pendingDeleteId = null;
 });
 
-// Open and close filter panel
-filterToggle.addEventListener("click", function () {
-    const isOpening = filterPanel.hidden;
-    filterPanel.hidden = !isOpening;
-    filterToggle.setAttribute("aria-expanded", String(isOpening));
-});
-
-// Theme switching
-function applyTheme(theme) {
-    const nextTheme = theme === "light" ? "light" : "dark";
-    const isLight = nextTheme === "light";
-
-    document.documentElement.dataset.theme = nextTheme;
-    themeToggleBtn.setAttribute("aria-pressed", String(isLight));
-    themeToggleBtn.setAttribute(
-        "aria-label",
-        isLight ? "Switch to dark theme" : "Switch to light theme"
-    );
-    themeLabel.textContent = isLight ? "Dark Mode" : "Light Mode";
-    sunIcon.hidden = isLight;
-    moonIcon.hidden = !isLight;
-}
-
-function loadSavedTheme() {
-    try {
-        const savedTheme = localStorage.getItem(THEME_STORAGE_KEY);
-        if (savedTheme === "light" || savedTheme === "dark") {
-            applyTheme(savedTheme);
-            return;
-        }
-    } catch (error) {
-        // Ignore storage read errors and fall back to default theme
-    }
-    applyTheme(document.documentElement.dataset.theme);
-}
-
-themeToggleBtn.addEventListener("click", function () {
-    const currentTheme = document.documentElement.dataset.theme;
-    const nextTheme = currentTheme === "light" ? "dark" : "light";
-    applyTheme(nextTheme);
-
-    try {
-        localStorage.setItem(THEME_STORAGE_KEY, nextTheme);
-    } catch (error) {
-        // Ignore storage write errors; theme still updates for the session
-    }
-});
-
-// 10. Initial render
-loadSavedTheme();
-displayTasks();
-updateDashboard();
+// 9. Initial Render
+themeManager.init();
+renderApp();
