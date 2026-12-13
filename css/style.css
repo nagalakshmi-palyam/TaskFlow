@@ -981,3 +981,87 @@ main {
     padding: var(--space-4);
   }
 }
+
+/* --------------------------------------------------------------------------
+   Section 6: Delete Confirmation Dialog
+   -------------------------------------------------------------------------- */
+
+#delete-dialog {
+  width: min(440px, calc(100% - 2rem));
+  margin: auto;
+  padding: var(--space-5);
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+}
+
+#delete-dialog::backdrop {
+  background-color: rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(2px);
+}
+
+#delete-dialog h2 {
+  font-size: 1.15rem;
+  font-weight: 600;
+  margin-bottom: var(--space-2);
+}
+
+#delete-dialog p {
+  color: var(--text-secondary);
+  font-size: 0.925rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+#delete-task-name {
+  color: var(--text-primary);
+}
+
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-3);
+  margin-top: var(--space-5);
+}
+
+#confirm-delete-btn,
+#cancel-delete-btn {
+  min-height: 2.5rem;
+  padding: 0.55rem 1rem;
+  border-radius: var(--radius-md);
+  font-size: 0.9rem;
+  font-weight: 600;
+  border: 1px solid transparent;
+}
+
+#confirm-delete-btn {
+  background-color: var(--status-danger);
+  color: #ffffff;
+}
+
+#confirm-delete-btn:hover {
+  filter: brightness(0.92);
+}
+
+#cancel-delete-btn {
+  background-color: var(--bg-surface-elevated);
+  color: var(--text-primary);
+  border-color: var(--border-color);
+}
+
+#cancel-delete-btn:hover {
+  border-color: var(--border-strong);
+}
+
+@media (max-width: 480px) {
+  .dialog-actions {
+    flex-direction: column-reverse;
+  }
+
+  #confirm-delete-btn,
+  #cancel-delete-btn {
+    width: 100%;
+  }
+}
