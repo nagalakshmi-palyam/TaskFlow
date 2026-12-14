@@ -46,7 +46,7 @@
         <span class="theme-label">Light Mode</span>
       </button>
 
-      <button type="button" id="toggle-form-btn" aria-expanded="true" aria-controls="task-form-section">
+      <button type="button" id="toggle-form-btn" aria-expanded="false" aria-controls="task-form-section">
         + Add Task
       </button>
     </div>
@@ -80,8 +80,8 @@
       </ul>
     </section>
 
-    <!-- 2. Add / Edit Task Form (visible by default) -->
-    <section id="task-form-section" aria-labelledby="form-heading">
+    <!-- 2. Add / Edit Task Form (hidden until + Add Task or Edit is clicked) -->
+    <section id="task-form-section" aria-labelledby="form-heading" hidden>
       <h2 id="form-heading">Add New Task</h2>
 
       <form id="task-form" novalidate>

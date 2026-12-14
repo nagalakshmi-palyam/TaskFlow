@@ -295,6 +295,7 @@ function handleDeleteTask(taskId) {
 
     if (taskIdInput.value === taskId) {
         resetFormMode();
+        setFormVisibility(false);
     }
 
     renderApp();
@@ -315,7 +316,7 @@ function displayTasks() {
     if (visibleTasks.length === 0) {
         emptyState.hidden = false;
         if (totalTasks === 0) {
-            emptyMessage.textContent = "No tasks available. Add your first task above!";
+            emptyMessage.textContent = "No tasks available. Click \"+ Add Task\" to create your first task!";
             emptyResetBtn.hidden = true;
         } else {
             emptyMessage.textContent = "No tasks match your current search or filters.";
@@ -388,7 +389,16 @@ function renderApp() {
 
 // 8. Event Listeners
 toggleFormBtn.addEventListener("click", function () {
-    setFormVisibility(taskFormSection.hidden);
+    const isOpening = taskFormSection.hidden;
+    if (isOpening) {
+        setFormVisibility(true);
+        titleInput.focus();
+    } else {
+        if (taskIdInput.value) {
+            resetFormMode();
+        }
+        setFormVisibility(false);
+    }
 });
 
 taskForm.addEventListener("submit", function (event) {
@@ -405,11 +415,13 @@ taskForm.addEventListener("submit", function (event) {
         if (!updated) {
             showFeedback("Could not find task to update.", "error");
             resetFormMode();
+            setFormVisibility(false);
             return;
         }
         const saveResult = taskManager.saveTasks();
         renderApp();
         resetFormMode();
+        setFormVisibility(false);
         if (saveResult.ok) {
             showFeedback(`Task "${updated.title}" updated.`);
         } else {
@@ -420,6 +432,7 @@ taskForm.addEventListener("submit", function (event) {
         const saveResult = taskManager.saveTasks();
         renderApp();
         resetFormMode();
+        setFormVisibility(false);
         if (saveResult.ok) {
             showFeedback(`Task "${created.title}" added.`);
         } else {
@@ -452,6 +465,7 @@ clearFormBtn.addEventListener("click", function () {
 
 cancelEditBtn.addEventListener("click", function () {
     resetFormMode();
+    setFormVisibility(false);
     showFeedback("Edit cancelled. No changes were saved.");
 });
 
