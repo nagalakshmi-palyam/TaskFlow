@@ -2,7 +2,7 @@
 
 TaskFlow is a responsive, interactive task management dashboard built with **HTML5, CSS3, and vanilla JavaScript** for a small operations team to track assignments, priorities, deadlines, and completion using browser `localStorage`.
 
-> **Live Demo:** _Add your GitHub Pages URL here after deployment (e.g., `https://<your-username>.github.io/taskflow/`)_
+> **Live Demo:** [https://nagalakshmi-palyam.github.io/TaskFlow/](https://nagalakshmi-palyam.github.io/TaskFlow/)
 
 ---
 
@@ -40,8 +40,8 @@ TaskFlow/
 
 1. Clone the repository:
    ```bash
-   git clone https://github.com/<your-username>/taskflow.git
-   cd taskflow
+   git clone https://github.com/nagalakshmi-palyam/TaskFlow.git
+   cd TaskFlow
    ```
 2. Open `index.html` directly in your browser, **or** serve the folder locally:
    ```bash
@@ -53,17 +53,16 @@ TaskFlow/
 
 ## Screenshots
 
-Save your screenshots inside `assets/` and verify the filenames below match:
+- **Desktop Dashboard (`1280px`):** `assets/desktop_dashboard.png`
+- **Mobile Layout (`360px`):** `assets/mobile_layout.png`
+- **Validation State:** `assets/validation-empty-state.png`
+- **Empty Tasks State:** `assets/empty_tasks_layout.png`
 
-- **Desktop Dashboard (`1280px`):** `assets/desktop-dashboard.png`
-- **Mobile Layout (`360px`):** `assets/mobile-layout.png`
-- **Validation / Empty State:** `assets/validation-empty-state.png`
-
-<!-- Uncomment once image files are saved in assets/:
-![Desktop Dashboard](assets/desktop-dashboard.png)
-![Mobile Layout](assets/mobile-layout.png)
+![Desktop Dashboard](assets/desktop_dashboard.png)
+![Mobile Layout](assets/mobile_layout.png)
 ![Validation and Empty State](assets/validation-empty-state.png)
--->
+![No tasks State](assets/empty_tasks_layout.png)
+
 
 ---
 
