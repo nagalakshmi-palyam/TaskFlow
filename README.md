@@ -73,27 +73,27 @@ TaskFlow/
 - `node --check js/taskManager.js`, `node --check js/themeManager.js`, `node --check js/app.js` — **Passed** (no syntax errors).
 - Node unit assertions against `TaskManager` (using mocked `global.localStorage`) — **Passed**: verified CRUD, case-insensitive title/description search, combined filters, non-mutating sorting, summary counts, save/load round-trip, corrupt JSON recovery, and simulated `QuotaExceededError`.
 
-### Browser & Deployed URL Acceptance Tests
+### Deployed URL Acceptance Tests (`https://nagalakshmi-palyam.github.io/TaskFlow/`)
 
-Run these manually in your browser locally and on the deployed GitHub Pages URL, then record the **Actual Result** and **Status**:
+Tested directly in Chrome against the live GitHub Pages deployment (`https://nagalakshmi-palyam.github.io/TaskFlow/`):
 
-| # | Test | Expected Result | Actual Result (Local / Deployed) | Status |
+| # | Test | Expected Result | Actual Result (Deployed URL — Chrome) | Status |
 | :--- | :--- | :--- | :--- | :--- |
-| 1 | Add valid task | One new task; total increases by one. | _Pending browser run_ | Pending |
-| 2 | Blank or short title | Inline validation shown; no task added. | _Pending browser run_ | Pending |
-| 3 | Edit task | Same ID and count; updated fields visible. | _Pending browser run_ | Pending |
-| 4 | Cancel edit/delete | Original task remains unchanged. | _Pending browser run_ | Pending |
-| 5 | Confirm delete | Task removed; counts updated. | _Pending browser run_ | Pending |
-| 6 | Change status | Correct status and summary counts. | _Pending browser run_ | Pending |
-| 7 | Search mixed case | Matching title or description appears. | _Pending browser run_ | Pending |
-| 8 | Combine filters | Only tasks matching all conditions appear. | _Pending browser run_ | Pending |
-| 9 | Reset filters | All tasks visible again. | _Pending browser run_ | Pending |
-| 10 | Sort by date/priority | Correct ordering; no task lost. | _Pending browser run_ | Pending |
-| 11 | Reload browser | Saved tasks, statuses, and theme restored. | _Pending browser run_ | Pending |
-| 12 | Invalid stored JSON | App opens safely with recovery feedback. | _Pending browser run_ | Pending |
-| 13 | Past due date | Overdue shown only for incomplete tasks. | _Pending browser run_ | Pending |
-| 14 | Mobile & keyboard | No horizontal overflow (`360px`/`768px`/`1280px`); controls usable. | _Pending browser run_ | Pending |
-| 15 | No matching tasks | Helpful empty state + Reset button displayed. | _Pending browser run_ | Pending |
+| 1 | Add valid task | One new task; total increases by one. | Card `"Prepare presentation"` rendered with all fields; form collapsed; `Total: 1`, `Pending: 1`; feedback banner confirmed creation. | Pass |
+| 2 | Blank or short title | Inline validation shown; no task added. | `"   "` showed `"Title is required and cannot be blank spaces."`; `"ab"` showed `"Title must be between 3 and 80 characters."` plus `"Please choose a due date."`; `Total` remained `1`. | Pass |
+| 3 | Edit task | Same ID and count; updated fields visible. | Edited title to `"Prepare final presentation"` and priority to `Medium`; updated in place (`Total: 1`, no duplicate); banner confirmed update. | Pass |
+| 4 | Cancel edit/delete | Original task remains unchanged. | **Cancel Edit** preserved `"Prepare final presentation"` with banner `"Edit cancelled. No changes were saved."`; **Cancel** in delete modal preserved card (`Total: 1`). | Pass |
+| 5 | Confirm delete | Task removed; counts updated. | Added `"Temp delete task"` (`Total: 2`), confirmed delete in `#delete-dialog`; card removed, `Total` returned to `1`, banner confirmed deletion. | Pass |
+| 6 | Change status | Correct status and summary counts. | Changed status from `Pending` → `In Progress` (`In Progress: 1`) → `Completed` (`Completed: 1`); feedback banner updated on each change. | Pass |
+| 7 | Search mixed case | Matching title or description appears. | Searched `"  sEmAnTiC  "` across 3 tasks; only `"Review HTML notes"` (description `"Semantic tags"`) rendered while `Total` remained `3`. | Pass |
+| 8 | Combine filters | Only tasks matching all conditions appear. | Applied `Pending` + `Study` + `High`; only `"Review HTML notes"` rendered while summary cards remained `Total: 3`. | Pass |
+| 9 | Reset filters | All tasks visible again. | Clicked **Reset Filters**; search cleared, dropdowns reset to `All` / `Earliest Due Date`, and all 3 tasks reappeared. | Pass |
+| 10 | Sort by date/priority | Correct ordering; no task lost. | `Priority` sort ordered `High → Medium → Low`; `Earliest Due Date` sort ordered `16 Dec → 18 Dec → 20 Dec`; all 3 tasks intact. | Pass |
+| 11 | Reload browser | Saved tasks, statuses, and theme restored. | Switched to Light Mode (`data-theme="light"`) and reloaded; Light Mode and all 3 tasks with their statuses persisted. | Pass |
+| 12 | Invalid stored JSON | App opens safely with recovery feedback. | Set `taskflow-tasks` to `"{broken"` and reloaded; app opened cleanly with `0` console errors, `Total: 0`, and `.feedback-error` banner `"Saved task data was corrupted and could not be parsed. Started with an empty task list."`. | Pass |
+| 13 | Past due date | Overdue shown only for incomplete tasks. | Added `"Past due task"` (`2026-12-01`, `Pending`) showing `"Overdue"` badge; changing status to `Completed` removed `"Overdue"` badge. | Pass |
+| 14 | Mobile & keyboard | No horizontal overflow (`360px`/`768px`/`1280px`); controls usable. | Verified `scrollWidth <= innerWidth` at `360px` (`360/360`), `768px` (`753/768`), and `1280px` (`1265/1280`); `Tab` moved across skip link, theme toggle, `+ Add Task`, and search; `Escape` closed `#delete-dialog` without deleting. | Pass |
+| 15 | No matching tasks | Helpful empty state + Reset button displayed. | Searching `"zzzznotfound"` showed `"No tasks match your current search or filters."` and **Reset Filters**; clicking it cleared search and restored all 4 tasks. | Pass |
 
 ---
 
